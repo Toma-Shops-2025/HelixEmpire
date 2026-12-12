@@ -1,49 +1,32 @@
-name: Deploy to GitHub Pages
+name: CI build
 
-# Requires GitHub Pages enabled once: Repo Settings → Pages → Source: GitHub Actions.
-# Custom domain: helixempire.fun (see public/CNAME). Play Console privacy URL:
-# https://helixempire.fun/privacy.html
+# Production hosting: Vercel (see vercel.json). Connect the repo in the Vercel dashboard
+# or use the linked Git project; do not use GitHub Pages for helixempire.fun.
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
 jobs:
-  build_site:
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Bun
-        uses: oven-sh/setup-bun@v1
+      - name: Setup Node
+        uses: actions/setup-node@v4
         with:
-          bun-version: latest
+          node-version: "22"
+          cache: npm
 
       - name: Install dependencies
-        run: bun install
+        run: npm install
 
       - name: Build
-        run: bun run build
-
-      - name: Upload Artifacts
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-
-  deploy:
-    needs: build_site
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_API: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_API }}
