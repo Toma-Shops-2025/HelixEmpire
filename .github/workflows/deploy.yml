@@ -1,5 +1,9 @@
 name: Deploy to GitHub Pages
 
+# Requires GitHub Pages enabled once: Repo Settings → Pages → Source: GitHub Actions.
+# Custom domain: helixempire.fun (see public/CNAME). Play Console privacy URL:
+# https://helixempire.fun/privacy.html
+
 on:
   push:
     branches: [main]
